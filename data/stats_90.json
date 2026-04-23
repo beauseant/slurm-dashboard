@@ -1,0 +1,1130 @@
+{
+  "generated_at": "2026-04-22T15:18:36.436295",
+  "period_days": 90,
+  "cluster_utilization": {
+    "cluster": "mollete",
+    "allocated_hours": 12018.0,
+    "down_hours": 48253.6,
+    "idle_hours": 16764.9,
+    "reserved_hours": 163959.3,
+    "total_hours": 241387.3,
+    "utilization_pct": 4.98
+  },
+  "top_users": [
+    {
+      "cluster": "mollete",
+      "login": "nbesteban",
+      "account": "ml4ds",
+      "cpu_hours": 8488.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "bobecker",
+      "account": "ml4ds",
+      "cpu_hours": 1459.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "lbartolome",
+      "account": "ml4ds",
+      "cpu_hours": 560.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "vanessa",
+      "account": "ml4ds",
+      "cpu_hours": 555.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "sblanco",
+      "account": "ml4ds",
+      "cpu_hours": 508.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "lschmidt",
+      "account": "ml4ds",
+      "cpu_hours": 179.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "agnavarr",
+      "account": "ml4ds",
+      "cpu_hours": 120.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "ivgomez",
+      "account": "ml4ds",
+      "cpu_hours": 78.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "carlosdi",
+      "account": "ml4ds",
+      "cpu_hours": 50.0,
+      "energy_kwh": 0.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "anbenito",
+      "account": "ml4ds",
+      "cpu_hours": 16.0,
+      "energy_kwh": 0.0
+    }
+  ],
+  "account_usage": [
+    {
+      "cluster": "mollete",
+      "account": "root",
+      "user": "",
+      "cpu_hours": 12018.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "",
+      "cpu_hours": 12018.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "nbesteban",
+      "cpu_hours": 8488.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "bobecker",
+      "cpu_hours": 1459.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "lbartolome",
+      "cpu_hours": 560.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "vanessa",
+      "cpu_hours": 555.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "sblanco",
+      "cpu_hours": 508.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "lschmidt",
+      "cpu_hours": 179.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "agnavarr",
+      "cpu_hours": 120.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "ivgomez",
+      "cpu_hours": 78.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "carlosdi",
+      "cpu_hours": 50.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "anbenito",
+      "cpu_hours": 16.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "igsospedra",
+      "cpu_hours": 4.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "jarenas",
+      "cpu_hours": 1.0
+    },
+    {
+      "cluster": "mollete",
+      "account": "ml4ds",
+      "user": "pdhidalgo",
+      "cpu_hours": 0.0
+    }
+  ],
+  "job_stats": {
+    "total_jobs": 753,
+    "states": {
+      "CANCELLED": 140,
+      "COMPLETED": 387,
+      "FAILED": 178,
+      "TIMEOUT": 47,
+      "RUNNING": 1
+    },
+    "total_cpu_hours": 11548.3,
+    "avg_memory_mb": 5029.3,
+    "avg_elapsed_seconds": 43360.0,
+    "jobs_per_partition": {
+      "batch": 288,
+      "gpu": 465
+    },
+    "top_users_by_jobs": [
+      {
+        "user": "nbesteban",
+        "jobs": 209
+      },
+      {
+        "user": "vanessa",
+        "jobs": 123
+      },
+      {
+        "user": "sblanco",
+        "jobs": 120
+      },
+      {
+        "user": "lbartolome",
+        "jobs": 70
+      },
+      {
+        "user": "igsospedra",
+        "jobs": 50
+      },
+      {
+        "user": "lschmidt",
+        "jobs": 37
+      },
+      {
+        "user": "carlosdi",
+        "jobs": 36
+      },
+      {
+        "user": "agnavarr",
+        "jobs": 31
+      },
+      {
+        "user": "anbenito",
+        "jobs": 28
+      },
+      {
+        "user": "bobecker",
+        "jobs": 25
+      },
+      {
+        "user": "ivgomez",
+        "jobs": 18
+      },
+      {
+        "user": "jarenas",
+        "jobs": 5
+      },
+      {
+        "user": "pdhidalgo",
+        "jobs": 1
+      }
+    ]
+  },
+  "daily_usage": [
+    {
+      "date": "2026-01-22",
+      "jobs": 5,
+      "cpu_hours": 4.3
+    },
+    {
+      "date": "2026-01-24",
+      "jobs": 34,
+      "cpu_hours": 6.6
+    },
+    {
+      "date": "2026-01-27",
+      "jobs": 3,
+      "cpu_hours": 2.1
+    },
+    {
+      "date": "2026-02-03",
+      "jobs": 2,
+      "cpu_hours": 2.4
+    },
+    {
+      "date": "2026-02-06",
+      "jobs": 20,
+      "cpu_hours": 49.1
+    },
+    {
+      "date": "2026-02-07",
+      "jobs": 4,
+      "cpu_hours": 64.0
+    },
+    {
+      "date": "2026-02-09",
+      "jobs": 11,
+      "cpu_hours": 11.7
+    },
+    {
+      "date": "2026-02-10",
+      "jobs": 11,
+      "cpu_hours": 24.6
+    },
+    {
+      "date": "2026-02-11",
+      "jobs": 4,
+      "cpu_hours": 54.1
+    },
+    {
+      "date": "2026-02-12",
+      "jobs": 13,
+      "cpu_hours": 17.5
+    },
+    {
+      "date": "2026-02-13",
+      "jobs": 7,
+      "cpu_hours": 0.8
+    },
+    {
+      "date": "2026-02-15",
+      "jobs": 1,
+      "cpu_hours": 0.1
+    },
+    {
+      "date": "2026-02-16",
+      "jobs": 23,
+      "cpu_hours": 499.7
+    },
+    {
+      "date": "2026-02-17",
+      "jobs": 28,
+      "cpu_hours": 169.4
+    },
+    {
+      "date": "2026-02-18",
+      "jobs": 19,
+      "cpu_hours": 563.7
+    },
+    {
+      "date": "2026-02-19",
+      "jobs": 10,
+      "cpu_hours": 88.1
+    },
+    {
+      "date": "2026-02-20",
+      "jobs": 20,
+      "cpu_hours": 146.1
+    },
+    {
+      "date": "2026-02-21",
+      "jobs": 4,
+      "cpu_hours": 526.0
+    },
+    {
+      "date": "2026-02-22",
+      "jobs": 2,
+      "cpu_hours": 108.7
+    },
+    {
+      "date": "2026-02-23",
+      "jobs": 12,
+      "cpu_hours": 357.6
+    },
+    {
+      "date": "2026-02-24",
+      "jobs": 17,
+      "cpu_hours": 519.3
+    },
+    {
+      "date": "2026-02-25",
+      "jobs": 21,
+      "cpu_hours": 408.1
+    },
+    {
+      "date": "2026-02-26",
+      "jobs": 9,
+      "cpu_hours": 160.7
+    },
+    {
+      "date": "2026-02-27",
+      "jobs": 8,
+      "cpu_hours": 17.4
+    },
+    {
+      "date": "2026-02-28",
+      "jobs": 47,
+      "cpu_hours": 628.2
+    },
+    {
+      "date": "2026-03-01",
+      "jobs": 5,
+      "cpu_hours": 21.1
+    },
+    {
+      "date": "2026-03-02",
+      "jobs": 13,
+      "cpu_hours": 314.5
+    },
+    {
+      "date": "2026-03-03",
+      "jobs": 14,
+      "cpu_hours": 429.3
+    },
+    {
+      "date": "2026-03-04",
+      "jobs": 14,
+      "cpu_hours": 50.1
+    },
+    {
+      "date": "2026-03-05",
+      "jobs": 14,
+      "cpu_hours": 549.6
+    },
+    {
+      "date": "2026-03-06",
+      "jobs": 11,
+      "cpu_hours": 18.2
+    },
+    {
+      "date": "2026-03-07",
+      "jobs": 9,
+      "cpu_hours": 429.8
+    },
+    {
+      "date": "2026-03-08",
+      "jobs": 7,
+      "cpu_hours": 131.0
+    },
+    {
+      "date": "2026-03-09",
+      "jobs": 18,
+      "cpu_hours": 810.4
+    },
+    {
+      "date": "2026-03-10",
+      "jobs": 6,
+      "cpu_hours": 10.7
+    },
+    {
+      "date": "2026-03-11",
+      "jobs": 17,
+      "cpu_hours": 255.2
+    },
+    {
+      "date": "2026-03-12",
+      "jobs": 11,
+      "cpu_hours": 14.7
+    },
+    {
+      "date": "2026-03-13",
+      "jobs": 14,
+      "cpu_hours": 197.0
+    },
+    {
+      "date": "2026-03-14",
+      "jobs": 14,
+      "cpu_hours": 25.2
+    },
+    {
+      "date": "2026-03-15",
+      "jobs": 6,
+      "cpu_hours": 217.0
+    },
+    {
+      "date": "2026-03-16",
+      "jobs": 5,
+      "cpu_hours": 36.2
+    },
+    {
+      "date": "2026-03-17",
+      "jobs": 11,
+      "cpu_hours": 233.1
+    },
+    {
+      "date": "2026-03-18",
+      "jobs": 10,
+      "cpu_hours": 66.4
+    },
+    {
+      "date": "2026-03-19",
+      "jobs": 17,
+      "cpu_hours": 111.2
+    },
+    {
+      "date": "2026-03-20",
+      "jobs": 12,
+      "cpu_hours": 267.6
+    },
+    {
+      "date": "2026-03-22",
+      "jobs": 2,
+      "cpu_hours": 480.0
+    },
+    {
+      "date": "2026-03-24",
+      "jobs": 12,
+      "cpu_hours": 2.9
+    },
+    {
+      "date": "2026-03-25",
+      "jobs": 2,
+      "cpu_hours": 274.8
+    },
+    {
+      "date": "2026-03-26",
+      "jobs": 3,
+      "cpu_hours": 307.3
+    },
+    {
+      "date": "2026-03-27",
+      "jobs": 2,
+      "cpu_hours": 1.9
+    },
+    {
+      "date": "2026-03-31",
+      "jobs": 9,
+      "cpu_hours": 1.2
+    },
+    {
+      "date": "2026-04-01",
+      "jobs": 3,
+      "cpu_hours": 0.1
+    },
+    {
+      "date": "2026-04-02",
+      "jobs": 8,
+      "cpu_hours": 175.4
+    },
+    {
+      "date": "2026-04-03",
+      "jobs": 12,
+      "cpu_hours": 12.1
+    },
+    {
+      "date": "2026-04-04",
+      "jobs": 1,
+      "cpu_hours": 189.3
+    },
+    {
+      "date": "2026-04-05",
+      "jobs": 7,
+      "cpu_hours": 144.0
+    },
+    {
+      "date": "2026-04-06",
+      "jobs": 4,
+      "cpu_hours": 65.5
+    },
+    {
+      "date": "2026-04-07",
+      "jobs": 11,
+      "cpu_hours": 84.7
+    },
+    {
+      "date": "2026-04-08",
+      "jobs": 8,
+      "cpu_hours": 80.3
+    },
+    {
+      "date": "2026-04-09",
+      "jobs": 7,
+      "cpu_hours": 64.4
+    },
+    {
+      "date": "2026-04-10",
+      "jobs": 4,
+      "cpu_hours": 271.0
+    },
+    {
+      "date": "2026-04-11",
+      "jobs": 5,
+      "cpu_hours": 83.9
+    },
+    {
+      "date": "2026-04-12",
+      "jobs": 8,
+      "cpu_hours": 39.2
+    },
+    {
+      "date": "2026-04-13",
+      "jobs": 9,
+      "cpu_hours": 26.4
+    },
+    {
+      "date": "2026-04-14",
+      "jobs": 10,
+      "cpu_hours": 193.4
+    },
+    {
+      "date": "2026-04-15",
+      "jobs": 4,
+      "cpu_hours": 0.4
+    },
+    {
+      "date": "2026-04-16",
+      "jobs": 3,
+      "cpu_hours": 192.2
+    },
+    {
+      "date": "2026-04-17",
+      "jobs": 2,
+      "cpu_hours": 0.4
+    },
+    {
+      "date": "2026-04-18",
+      "jobs": 4,
+      "cpu_hours": 0.0
+    },
+    {
+      "date": "2026-04-19",
+      "jobs": 2,
+      "cpu_hours": 0.1
+    },
+    {
+      "date": "2026-04-20",
+      "jobs": 4,
+      "cpu_hours": 1.3
+    },
+    {
+      "date": "2026-04-21",
+      "jobs": 10,
+      "cpu_hours": 237.3
+    }
+  ],
+  "node_status": [
+    {
+      "name": "kumo04",
+      "state": "idle~",
+      "partition": "gpu*",
+      "cpus": {
+        "allocated": 0,
+        "idle": 56,
+        "other": 0,
+        "total": 56
+      },
+      "memory_mb": 515000
+    },
+    {
+      "name": "kumo03",
+      "state": "mixed",
+      "partition": "gpu*",
+      "cpus": {
+        "allocated": 8,
+        "idle": 48,
+        "other": 0,
+        "total": 56
+      },
+      "memory_mb": 515000
+    },
+    {
+      "name": "kumo02",
+      "state": "idle",
+      "partition": "gpu*",
+      "cpus": {
+        "allocated": 0,
+        "idle": 16,
+        "other": 0,
+        "total": 16
+      },
+      "memory_mb": 515296
+    }
+  ],
+  "fairshare": [
+    {
+      "account": "ml4ds",
+      "user": "nbesteban",
+      "raw_usage": 39071772,
+      "norm_usage": 0.703019,
+      "fairshare": 0.0625
+    },
+    {
+      "account": "ml4ds",
+      "user": "lbartolome",
+      "raw_usage": 10933309,
+      "norm_usage": 0.196723,
+      "fairshare": 0.125
+    },
+    {
+      "account": "ml4ds",
+      "user": "ivgomez",
+      "raw_usage": 2658634,
+      "norm_usage": 0.047837,
+      "fairshare": 0.1875
+    },
+    {
+      "account": "ml4ds",
+      "user": "bobecker",
+      "raw_usage": 1565138,
+      "norm_usage": 0.028162,
+      "fairshare": 0.25
+    },
+    {
+      "account": "ml4ds",
+      "user": "lschmidt",
+      "raw_usage": 543561,
+      "norm_usage": 0.00978,
+      "fairshare": 0.3125
+    },
+    {
+      "account": "ml4ds",
+      "user": "vanessa",
+      "raw_usage": 381957,
+      "norm_usage": 0.006873,
+      "fairshare": 0.375
+    },
+    {
+      "account": "ml4ds",
+      "user": "sblanco",
+      "raw_usage": 361615,
+      "norm_usage": 0.006507,
+      "fairshare": 0.4375
+    },
+    {
+      "account": "ml4ds",
+      "user": "igsospedra",
+      "raw_usage": 21069,
+      "norm_usage": 0.000379,
+      "fairshare": 0.5
+    },
+    {
+      "account": "ml4ds",
+      "user": "anbenito",
+      "raw_usage": 15356,
+      "norm_usage": 0.000276,
+      "fairshare": 0.5625
+    },
+    {
+      "account": "ml4ds",
+      "user": "agnavarr",
+      "raw_usage": 14493,
+      "norm_usage": 0.000261,
+      "fairshare": 0.625
+    },
+    {
+      "account": "ml4ds",
+      "user": "carlosdi",
+      "raw_usage": 10194,
+      "norm_usage": 0.000183,
+      "fairshare": 0.6875
+    },
+    {
+      "account": "root",
+      "user": "root",
+      "raw_usage": 0,
+      "norm_usage": 0.0,
+      "fairshare": 1.0
+    },
+    {
+      "account": "ml4ds",
+      "user": "aliglesias",
+      "raw_usage": 0,
+      "norm_usage": 0.0,
+      "fairshare": 0.9375
+    },
+    {
+      "account": "ml4ds",
+      "user": "jarenas",
+      "raw_usage": 0,
+      "norm_usage": 0.0,
+      "fairshare": 0.75
+    },
+    {
+      "account": "ml4ds",
+      "user": "mtfernandez",
+      "raw_usage": 0,
+      "norm_usage": 0.0,
+      "fairshare": 0.9375
+    },
+    {
+      "account": "ml4ds",
+      "user": "pdhidalgo",
+      "raw_usage": 0,
+      "norm_usage": 0.0,
+      "fairshare": 0.9375
+    }
+  ],
+  "top_jobs_cpu": [
+    {
+      "jobid": "336",
+      "user": "nbesteban",
+      "jobname": "resnet_3D_databases",
+      "cpu_hours": 442.03,
+      "elapsed": "2-00:00:17",
+      "alloc_cpus": 10
+    },
+    {
+      "jobid": "299",
+      "user": "nbesteban",
+      "jobname": "resnet_3D_databases",
+      "cpu_hours": 439.17,
+      "elapsed": "2-00:00:03",
+      "alloc_cpus": 10
+    },
+    {
+      "jobid": "472",
+      "user": "nbesteban",
+      "jobname": "vit_databases_simclr",
+      "cpu_hours": 314.76,
+      "elapsed": "2-00:00:01",
+      "alloc_cpus": 8
+    },
+    {
+      "jobid": "613",
+      "user": "nbesteban",
+      "jobname": "brainiac_vitb",
+      "cpu_hours": 83.64,
+      "elapsed": "1-03:13:36",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "248",
+      "user": "nbesteban",
+      "jobname": "resnet_3D_databases",
+      "cpu_hours": 79.52,
+      "elapsed": "2-00:00:29",
+      "alloc_cpus": 10
+    },
+    {
+      "jobid": "713",
+      "user": "nbesteban",
+      "jobname": "resnet_3D_databases",
+      "cpu_hours": 73.38,
+      "elapsed": "1-02:13:45",
+      "alloc_cpus": 10
+    },
+    {
+      "jobid": "697",
+      "user": "nbesteban",
+      "jobname": "vitb_red_ssimmae",
+      "cpu_hours": 69.67,
+      "elapsed": "2-00:00:04",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "541",
+      "user": "nbesteban",
+      "jobname": "resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 69.42,
+      "elapsed": "2-00:00:03",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "513",
+      "user": "nbesteban",
+      "jobname": "resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 69.0,
+      "elapsed": "2-00:00:03",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "446",
+      "user": "nbesteban",
+      "jobname": "resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 68.6,
+      "elapsed": "2-00:00:15",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "649",
+      "user": "nbesteban",
+      "jobname": "vitb_red_ssimmae",
+      "cpu_hours": 68.57,
+      "elapsed": "2-00:00:25",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "694",
+      "user": "nbesteban",
+      "jobname": "vitb_red_ssimmae",
+      "cpu_hours": 68.23,
+      "elapsed": "2-00:00:03",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "566",
+      "user": "nbesteban",
+      "jobname": "resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 67.95,
+      "elapsed": "1-23:05:21",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "822",
+      "user": "nbesteban",
+      "jobname": "faster_resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 64.45,
+      "elapsed": "2-00:00:18",
+      "alloc_cpus": 4
+    },
+    {
+      "jobid": "835",
+      "user": "nbesteban",
+      "jobname": "faster_resnet_databases_curriculum_ssim_all_d",
+      "cpu_hours": 64.44,
+      "elapsed": "2-00:00:28",
+      "alloc_cpus": 4
+    }
+  ],
+  "top_jobs_ram": [
+    {
+      "jobid": "341",
+      "user": "carlosdi",
+      "jobname": "CTMKD",
+      "elapsed": "00:24:46",
+      "nnodes": 1,
+      "max_rss_mb": 882815.2
+    },
+    {
+      "jobid": "342",
+      "user": "carlosdi",
+      "jobname": "CTMKD",
+      "elapsed": "02:00:04",
+      "nnodes": 1,
+      "max_rss_mb": 877355.1
+    },
+    {
+      "jobid": "353",
+      "user": "carlosdi",
+      "jobname": "CTM-Sci",
+      "elapsed": "01:00:26",
+      "nnodes": 1,
+      "max_rss_mb": 191159.2
+    },
+    {
+      "jobid": "584",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "10:52:59",
+      "nnodes": 1,
+      "max_rss_mb": 129721.3
+    },
+    {
+      "jobid": "539",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "11:02:53",
+      "nnodes": 1,
+      "max_rss_mb": 129302.3
+    },
+    {
+      "jobid": "795",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "20:08:51",
+      "nnodes": 1,
+      "max_rss_mb": 101374.3
+    },
+    {
+      "jobid": "496",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "03:22:58",
+      "nnodes": 1,
+      "max_rss_mb": 95774.5
+    },
+    {
+      "jobid": "495",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:01:07",
+      "nnodes": 1,
+      "max_rss_mb": 90578.9
+    },
+    {
+      "jobid": "793",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:30:53",
+      "nnodes": 1,
+      "max_rss_mb": 89844.3
+    },
+    {
+      "jobid": "808",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:02:09",
+      "nnodes": 1,
+      "max_rss_mb": 87054.9
+    },
+    {
+      "jobid": "494",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:01:10",
+      "nnodes": 1,
+      "max_rss_mb": 86956.1
+    },
+    {
+      "jobid": "779",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:04:21",
+      "nnodes": 1,
+      "max_rss_mb": 86422.2
+    },
+    {
+      "jobid": "492",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:01:13",
+      "nnodes": 1,
+      "max_rss_mb": 79925.5
+    },
+    {
+      "jobid": "794",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:12:19",
+      "nnodes": 1,
+      "max_rss_mb": 78845.3
+    },
+    {
+      "jobid": "493",
+      "user": "lbartolome",
+      "jobname": "pychic_fiesta",
+      "elapsed": "00:01:17",
+      "nnodes": 1,
+      "max_rss_mb": 67945.5
+    }
+  ],
+  "top_users_gpu": [
+    {
+      "cluster": "mollete",
+      "login": "Nuria Balbás Esteban",
+      "account": "ml4ds",
+      "gpu_hours": 1513.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Beatriz Ordoñez Becker",
+      "account": "ml4ds",
+      "gpu_hours": 365.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Lorena Calvo Bartolomé",
+      "account": "ml4ds",
+      "gpu_hours": 197.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Vanessa Gómez Verdejo",
+      "account": "ml4ds",
+      "gpu_hours": 138.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Lucia Schmidt Santiago",
+      "account": "ml4ds",
+      "gpu_hours": 45.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Irina Vela Gómez",
+      "account": "ml4ds",
+      "gpu_hours": 39.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Alejandro Leonardo García Navarro",
+      "account": "ml4ds",
+      "gpu_hours": 15.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Carlos Díez Fenoy",
+      "account": "ml4ds",
+      "gpu_hours": 11.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Saúl Blanco Fortes",
+      "account": "ml4ds",
+      "gpu_hours": 11.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Alejandro Navarro Benito",
+      "account": "ml4ds",
+      "gpu_hours": 4.0
+    }
+  ],
+  "top_users_billing": [
+    {
+      "cluster": "mollete",
+      "login": "Nuria Balbás Esteban",
+      "account": "ml4ds",
+      "billing_hours": 107313.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Beatriz Ordoñez Becker",
+      "account": "ml4ds",
+      "billing_hours": 21162.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Lorena Calvo Bartolomé",
+      "account": "ml4ds",
+      "billing_hours": 17291.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Vanessa Gómez Verdejo",
+      "account": "ml4ds",
+      "billing_hours": 7181.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Lucia Schmidt Santiago",
+      "account": "ml4ds",
+      "billing_hours": 3526.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Irina Vela Gómez",
+      "account": "ml4ds",
+      "billing_hours": 2416.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Saúl Blanco Fortes",
+      "account": "ml4ds",
+      "billing_hours": 2128.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Alejandro Leonardo García Navarro",
+      "account": "ml4ds",
+      "billing_hours": 1137.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Carlos Díez Fenoy",
+      "account": "ml4ds",
+      "billing_hours": 744.0
+    },
+    {
+      "cluster": "mollete",
+      "login": "Alejandro Navarro Benito",
+      "account": "ml4ds",
+      "billing_hours": 219.0
+    }
+  ]
+}

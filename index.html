@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Slurm Cluster Dashboard</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <!-- D3 v7 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:         #0a0c0f;
+  --surface:    #111418;
+  --surface2:   #181d24;
+  --border:     #1e2630;
+  --accent:     #00ff88;
+  --accent2:    #00c9ff;
+  --accent3:    #ff6b35;
+  --accent4:    #ffd166;
+  --text:       #c8d8e8;
+  --text-dim:   #5a7080;
+  --text-bright:#eaf4ff;
+  --danger:     #ff4060;
+  --mono:       'JetBrains Mono', monospace;
+  --sans:       'Syne', sans-serif;
+  --radius:     6px;
+  --glow:       0 0 18px rgba(0,255,136,.18);
+  --glow2:      0 0 18px rgba(0,201,255,.18);
+}
+
+/* ═══════════════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app { position: relative; z-index: 1; }
+
+/* ═══════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════ */
+header {
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,255,136,.04) 0%, transparent 100%);
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow);
+  flex-shrink: 0;
+}
+
+.logo-icon svg { fill: var(--accent); }
+
+.site-title {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--text-bright);
+  letter-spacing: .02em;
+}
+
+.site-subtitle {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .5; transform: scale(.8); }
+}
+
+.period-selector {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px;
+}
+
+.period-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .04em;
+}
+
+.period-btn:hover    { color: var(--text); }
+.period-btn.active   { background: var(--accent); color: #000; font-weight: 700; }
+
+.last-update {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: right;
+  line-height: 1.4;
+}
+
+.last-update span {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+/* ═══════════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════════ */
+main { padding: 1.5rem 2rem 3rem; max-width: 1600px; margin: 0 auto; }
+
+section { margin-bottom: 2rem; }
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: .85rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ═══════════════════════════════════════════════════
+   KPI CARDS
+═══════════════════════════════════════════════════ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s, transform .2s;
+}
+
+.kpi:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.kpi.green::before  { background: var(--accent); }
+.kpi.blue::before   { background: var(--accent2); }
+.kpi.orange::before { background: var(--accent3); }
+.kpi.yellow::before { background: var(--accent4); }
+.kpi.red::before    { background: var(--danger); }
+
+.kpi-label {
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: .5rem;
+}
+
+.kpi-value {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 2rem;
+  color: var(--text-bright);
+  line-height: 1;
+  margin-bottom: .3rem;
+}
+
+.kpi.green  .kpi-value { color: var(--accent); }
+.kpi.blue   .kpi-value { color: var(--accent2); }
+.kpi.orange .kpi-value { color: var(--accent3); }
+.kpi.yellow .kpi-value { color: var(--accent4); }
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* Utilization gauge */
+.util-ring {
+  position: absolute;
+  right: 1rem; top: 50%;
+  transform: translateY(-50%);
+  width: 54px; height: 54px;
+  opacity: .4;
+}
+
+/* ═══════════════════════════════════════════════════
+   PANELS
+═══════════════════════════════════════════════════ */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: .75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-header strong { color: var(--text); }
+
+.panel-body { padding: 1.25rem; }
+
+/* ═══════════════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════════════ */
+.chart-area { width: 100%; overflow: hidden; }
+
+svg text { font-family: var(--mono); }
+
+.axis path, .axis line { stroke: var(--border); }
+.axis text { fill: var(--text-dim); font-size: 11px; }
+
+.tooltip-box {
+  position: fixed;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .6rem .9rem;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 9999;
+  color: var(--text-bright);
+  box-shadow: 0 4px 24px rgba(0,0,0,.6);
+  opacity: 0;
+  transition: opacity .15s;
+  max-width: 200px;
+}
+
+/* ═══════════════════════════════════════════════════
+   NODES GRID
+═══════════════════════════════════════════════════ */
+.nodes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.node-chip {
+  width: 14px; height: 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: transform .15s, opacity .15s;
+  position: relative;
+}
+
+.node-chip:hover { transform: scale(1.6); z-index: 10; }
+
+.node-chip.idle      { background: var(--accent); opacity: .8; }
+.node-chip.allocated { background: var(--accent2); }
+.node-chip.mixed     { background: var(--accent4); }
+.node-chip.down      { background: var(--danger); opacity: .7; }
+.node-chip.other     { background: var(--text-dim); opacity: .5; }
+
+.nodes-legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: .75rem;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* ═══════════════════════════════════════════════════
+   STATES PIE
+═══════════════════════════════════════════════════ */
+.states-row {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.state-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.state-name { width: 90px; color: var(--text-dim); font-size: 11px; flex-shrink: 0; }
+
+.state-track {
+  flex: 1;
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.state-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+
+.state-count { width: 55px; text-align: right; color: var(--text); font-size: 11px; }
+
+/* ═══════════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════════ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: .4rem .75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: 400;
+}
+
+.data-table td {
+  padding: .45rem .75rem;
+  border-bottom: 1px solid rgba(30,38,48,.7);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.data-table tr:hover td { background: rgba(0,255,136,.03); }
+.data-table tr:last-child td { border-bottom: none; }
+
+.rank-badge {
+  display: inline-block;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  text-align: center;
+  line-height: 20px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.rank-badge.top3 { border-color: var(--accent); color: var(--accent); }
+
+.bar-inline {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: .55;
+  margin-top: 3px;
+  transition: width .8s;
+}
+
+/* ═══════════════════════════════════════════════════
+   LOADING / ERROR
+═══════════════════════════════════════════════════ */
+#loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 1rem;
+  color: var(--text-dim);
+}
+
+.spinner {
+  width: 48px; height: 48px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#error-msg {
+  display: none;
+  background: rgba(255,64,96,.1);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  color: var(--danger);
+  margin: 2rem auto;
+  max-width: 600px;
+  font-size: 12px;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  header { flex-wrap: wrap; padding: 1rem; }
+  main   { padding: 1rem; }
+  .kpi-value { font-size: 1.5rem; }
+}
+
+/* ═══════════════════════════════════════════════════
+   FAIRSHARE BARS
+═══════════════════════════════════════════════════ */
+.fs-bar-wrap { display: flex; align-items: center; gap: 8px; }
+
+.fs-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fs-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent2);
+  transition: width .8s;
+}
+
+.fs-val { font-size: 11px; color: var(--text-dim); width: 38px; text-align: right; }
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<!-- ─── HEADER ─────────────────────────────────────────────── -->
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 10h16M4 14h10M4 18h6M16 14l2 2 4-4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="site-title">Cluster Dashboard</div>
+      <div class="site-subtitle">Slurm · HPC Monitor</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="period-selector" id="period-sel">
+      <button class="period-btn" data-days="7">7d</button>
+      <button class="period-btn active" data-days="30">30d</button>
+      <button class="period-btn" data-days="90">90d</button>
+    </div>
+    <div class="last-update">
+      <div>Actualizado</div>
+      <span id="ts">—</span>
+    </div>
+    <div class="status-dot"></div>
+  </div>
+</header>
+
+<!-- ─── MAIN ──────────────────────────────────────────────── -->
+<main id="main-content" style="display:none">
+
+  <!-- KPIs -->
+  <section>
+    <div class="section-label">Resumen general</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </section>
+
+  <!-- Timeline + Estados -->
+  <section>
+    <div class="section-label">Actividad en el tiempo</div>
+    <div class="row g-3">
+      <div class="col-12 col-xl-8">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>CPU-horas por día</strong></div>
+          <div class="panel-body">
+            <div class="chart-area" id="chart-daily"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-4">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Estado de los jobs</strong></div>
+          <div class="panel-body">
+            <div id="states-list" class="states-row"></div>
+            <div style="margin-top:1.25rem">
+              <div class="chart-area" id="chart-pie"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top users + Accounts -->
+  <section>
+    <div class="section-label">Usuarios y cuentas</div>
+    <div class="row g-3">
+      <div class="col-12 col-xl-5">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Top usuarios por CPU-horas</strong></div>
+          <div class="panel-body">
+            <div class="chart-area" id="chart-users"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-4">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Ranking detallado</strong></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table" id="table-users"></table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-3">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Fairshare</strong></div>
+          <div class="panel-body">
+            <div id="fairshare-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nodes -->
+  <section>
+    <div class="section-label">Estado de nodos</div>
+    <div class="panel">
+      <div class="panel-header">
+        <strong>Mapa de nodos</strong>
+        <span id="nodes-summary" style="color:var(--text-dim);font-size:11px;"></span>
+      </div>
+      <div class="panel-body">
+        <div class="nodes-grid" id="nodes-grid"></div>
+        <div class="nodes-legend">
+          <div><span class="legend-dot" style="background:var(--accent)"></span>Idle</div>
+          <div><span class="legend-dot" style="background:var(--accent2)"></span>Allocated</div>
+          <div><span class="legend-dot" style="background:var(--accent4)"></span>Mixed</div>
+          <div><span class="legend-dot" style="background:var(--danger)"></span>Down</div>
+          <div><span class="legend-dot" style="background:var(--text-dim)"></span>Otro</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accounts -->
+  <section>
+    <div class="section-label">Cuentas / proyectos</div>
+    <div class="panel">
+      <div class="panel-header"><strong>CPU-horas por cuenta</strong></div>
+      <div class="panel-body">
+        <div class="chart-area" id="chart-accounts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top jobs CPU + RAM -->
+  <section>
+    <div class="section-label">Jobs destacados</div>
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Top jobs por CPU consumida</strong></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table" id="table-jobs-cpu"></table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-6">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Top jobs por RAM consumida</strong></div>
+          <div class="panel-body" style="padding:0">
+            <table class="data-table" id="table-jobs-ram"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GPU + Billing -->
+  <section>
+    <div class="section-label">GPU y billing</div>
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Top usuarios por GPU-horas</strong></div>
+          <div class="panel-body" style="padding:0">
+            <div id="gpu-empty" style="display:none;padding:1.25rem;color:var(--text-dim);font-size:12px">
+              Sin datos de GPU — el clúster puede no tener GPUs configuradas como TRES.
+            </div>
+            <table class="data-table" id="table-gpu"></table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-6">
+        <div class="panel h-100">
+          <div class="panel-header"><strong>Top usuarios por billing</strong></div>
+          <div class="panel-body" style="padding:0">
+            <div id="billing-empty" style="display:none;padding:1.25rem;color:var(--text-dim);font-size:12px">
+              Sin datos de billing — puede no estar configurado en AccountingStorageTRES.
+            </div>
+            <table class="data-table" id="table-billing"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div>Cargando estadísticas del clúster…</div>
+</div>
+
+<!-- Error -->
+<div id="error-msg"></div>
+
+</div><!-- #app -->
+
+<!-- Tooltip global -->
+<div class="tooltip-box" id="tooltip"></div>
+
+<!-- ─── JAVASCRIPT ────────────────────────────────────────── -->
+<script>
+/* ════════════════════════════════════════════════════════════
+   CONFIG — ajusta la ruta al JSON generado por slurm_stats.py
+════════════════════════════════════════════════════════════ */
+//const DATA_URL  = "data/stats.json";   // cambia si sirves desde otro path
+const DEMO_MODE = false;                // ← pon false en producción
+
+/* ════════════════════════════════════════════════════════════
+   DEMO DATA (se usa cuando DEMO_MODE = true)
+════════════════════════════════════════════════════════════ */
+function makeDemoData(days) {
+  const now = new Date();
+  const daily = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const dow = d.getDay();
+    const base = dow === 0 || dow === 6 ? 200 : 900;
+    daily.push({
+      date:      d.toISOString().slice(0, 10),
+      jobs:      Math.round(base * (.5 + Math.random())),
+      cpu_hours: Math.round(base * (2 + Math.random() * 3)),
+    });
+  }
+
+  const users = ["alice","bob","carlos","diana","eva","felix","grace","hector","ivan","julia"];
+  const topUsers = users.map((u, i) => ({
+    login:     u,
+    account:   ["astro","bio","chem","phys"][i % 4],
+    cpu_hours: Math.round(8000 * Math.exp(-i * .35) + Math.random() * 200),
+  }));
+
+  const states = { COMPLETED: 4821, FAILED: 312, CANCELLED: 189, TIMEOUT: 74, RUNNING: 53, PENDING: 28 };
+  const total  = Object.values(states).reduce((a, b) => a + b, 0);
+
+  const nodeStates = ["idle","idle","idle","allocated","allocated","mixed","down","other"];
+  const nodes = Array.from({ length: 48 }, (_, i) => ({
+    name:  `node${String(i + 1).padStart(2, "0")}`,
+    state: nodeStates[Math.floor(Math.random() * nodeStates.length)],
+    partition: i < 24 ? "compute" : "gpu",
+    cpus:  { allocated: 8, idle: 24, other: 0, total: 32 },
+    memory_mb: 128000,
+  }));
+
+  const fairshare = users.slice(0, 8).map((u, i) => ({
+    user:      u,
+    account:   ["astro","bio","chem","phys"][i % 4],
+    fairshare: Math.round((1 - i * .1) * 100) / 100,
+    raw_usage: Math.round(50000 * Math.exp(-i * .3)),
+  }));
+
+  const accounts = ["astro","bio","chem","phys","cs","eng"].map((a, i) => ({
+    account:   a,
+    cpu_hours: Math.round(15000 * Math.exp(-i * .4) + Math.random() * 500),
+  }));
+
+  const totalCPU = topUsers.reduce((s, u) => s + u.cpu_hours, 0);
+
+  return {
+    generated_at: now.toISOString(),
+    period_days:  days,
+    cluster_utilization: {
+      cluster:          "mycluster",
+      allocated_hours:  Math.round(totalCPU),
+      total_hours:      Math.round(totalCPU * 1.4),
+      utilization_pct:  72.4,
+    },
+    top_users:    topUsers,
+    account_usage: accounts,
+    job_stats: {
+      total_jobs:   total,
+      states,
+      total_cpu_hours: totalCPU,
+      avg_memory_mb:   3412,
+      avg_elapsed_seconds: 4320,
+    },
+    daily_usage:   daily,
+    node_status:   nodes,
+    fairshare,
+    top_jobs_cpu: Array.from({length: 15}, (_, i) => ({
+      jobid:      String(10000 + i * 7),
+      user:       users[i % users.length],
+      jobname:    ["blast_run","train_model","md_sim","genome_align","render_batch","fft_job","mc_sample"][i % 7],
+      cpu_hours:  Math.round(2000 * Math.exp(-i * .2) + Math.random() * 100),
+      elapsed:    `${Math.floor(Math.random()*48)}:${String(Math.floor(Math.random()*60)).padStart(2,"0")}:00`,
+      alloc_cpus: [8,16,32,64][i % 4],
+    })),
+    top_jobs_ram: Array.from({length: 15}, (_, i) => ({
+      jobid:      String(20000 + i * 5),
+      user:       users[i % users.length],
+      jobname:    ["memsort","bigmem_job","genome_asm","fluid_sim","ml_train","montecarlo","solver"][i % 7],
+      max_rss_mb: Math.round(80000 * Math.exp(-i * .18) + Math.random() * 1000),
+      elapsed:    `${Math.floor(Math.random()*24)}:${String(Math.floor(Math.random()*60)).padStart(2,"0")}:00`,
+      nnodes:     [1,2,4][i % 3],
+    })),
+    top_users_gpu: users.slice(0, 6).map((u, i) => ({
+      login:     u,
+      account:   ["astro","bio","chem","phys"][i % 4],
+      gpu_hours: Math.round(500 * Math.exp(-i * .4) + Math.random() * 30),
+    })),
+    top_users_billing: users.slice(0, 8).map((u, i) => ({
+      login:         u,
+      account:       ["astro","bio","chem","phys"][i % 4],
+      billing_hours: Math.round(12000 * Math.exp(-i * .3) + Math.random() * 200),
+    })),
+  };
+}
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════ */
+let currentData = null;
+let activeDays  = 30;
+
+const tooltip = d3.select("#tooltip");
+
+function showTip(html, event) {
+  tooltip.html(html).style("opacity", 1);
+  moveTip(event);
+}
+function moveTip(event) {
+  tooltip
+    .style("left", (event.clientX + 14) + "px")
+    .style("top",  (event.clientY - 8)  + "px");
+}
+function hideTip() { tooltip.style("opacity", 0); }
+
+/* ════════════════════════════════════════════════════════════
+   LOAD DATA
+════════════════════════════════════════════════════════════ */
+async function loadData(days) {
+    const DATA_URL = `./data/stats_${days}.json`;   // ← aquí, usando el parámetro days
+  document.getElementById("loading").style.display = "flex";
+  document.getElementById("main-content").style.display = "none";
+  document.getElementById("error-msg").style.display = "none";
+
+  let data;
+  if (DEMO_MODE) {
+    await new Promise(r => setTimeout(r, 420));
+    data = makeDemoData(days);
+  } else {
+    try {
+      const res = await fetch(`${DATA_URL}?t=${Date.now()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+    } catch (e) {
+      document.getElementById("loading").style.display = "none";
+      const err = document.getElementById("error-msg");
+      err.style.display = "block";
+      err.textContent = `Error cargando datos: ${e.message}. Verifica que ${DATA_URL} existe y el script slurm_stats.py se ejecuta correctamente.`;
+      return;
+    }
+  }
+
+  currentData = data;
+  render(data);
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDER ORCHESTRATOR
+════════════════════════════════════════════════════════════ */
+function render(d) {
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("main-content").style.display = "";
+
+  const ts = new Date(d.generated_at);
+  document.getElementById("ts").textContent =
+    ts.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) +
+    " · " + ts.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
+
+  renderKPIs(d);
+  renderDailyChart(d.daily_usage);
+  renderStates(d.job_stats.states);
+  renderUserChart(d.top_users);
+  renderUserTable(d.top_users);
+  renderFairshare(d.fairshare);
+  renderNodes(d.node_status);
+  renderAccountChart(d.account_usage);
+  renderTopJobsCpu(d.top_jobs_cpu || []);
+  renderTopJobsRam(d.top_jobs_ram || []);
+  renderTopUsersGpu(d.top_users_gpu || []);
+  renderTopUsersBilling(d.top_users_billing || []);
+}
+
+/* ════════════════════════════════════════════════════════════
+   KPIs
+════════════════════════════════════════════════════════════ */
+function fmt(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(Math.round(n));
+}
+
+function fmtTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function renderKPIs(d) {
+  const util  = d.cluster_utilization;
+  const jobs  = d.job_stats;
+  const compPct = jobs.states.COMPLETED
+    ? Math.round(jobs.states.COMPLETED / jobs.total_jobs * 100)
+    : 0;
+
+  const cards = [
+    { cls: "green",  label: "Utilización CPU",    val: util.utilization_pct + "%",  sub: `${fmt(util.allocated_hours)} horas uso cpu frente a ${fmt(util.total_hours)} horas cpu disponibles` },
+    { cls: "blue",   label: "CPU-horas totales",  val: fmt(jobs.total_cpu_hours),   sub: `últimos ${d.period_days} días` },
+    { cls: "yellow", label: "Jobs ejecutados",    val: fmt(jobs.total_jobs),         sub: `${compPct}% completados` },
+    { cls: "orange", label: "Memoria media",      val: fmt(jobs.avg_memory_mb) + " MB", sub: "por job" },
+    { cls: "blue",   label: "Tiempo medio",       val: fmtTime(jobs.avg_elapsed_seconds), sub: "por job" },
+    { cls: "",       label: "Usuarios activos",   val: fmt(d.top_users.length),      sub: "con jobs en el periodo" },
+    { cls: "",       label: "Cuentas",            val: fmt(d.account_usage.length),  sub: "con actividad" },
+    { cls: "",       label: "Nodos monitorizados",val: fmt(d.node_status.length),    sub: d.node_status.filter(n => n.state === "down").length + " caídos" },
+  ];
+
+  const grid = document.getElementById("kpi-grid");
+  grid.innerHTML = cards.map(c => `
+    <div class="kpi ${c.cls}">
+      <div class="kpi-label">${c.label} </div>
+      <div class="kpi-value">${c.val} </div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>`).join("");
+}
+
+/* ════════════════════════════════════════════════════════════
+   DAILY CHART  (área + línea)
+════════════════════════════════════════════════════════════ */
+function renderDailyChart(data) {
+  const el = document.getElementById("chart-daily");
+  el.innerHTML = "";
+
+  const margin = { top: 12, right: 20, bottom: 40, left: 60 };
+  const W = el.clientWidth || 600;
+  const H = 220;
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top  - margin.bottom;
+
+  const svg = d3.select(el).append("svg")
+    .attr("width", W).attr("height", H);
+
+  const g = svg.append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const parseDate = d3.timeParse("%Y-%m-%d");
+  const pts = data.map(d => ({ ...d, d: parseDate(d.date) }));
+
+  const x = d3.scaleTime().domain(d3.extent(pts, d => d.d)).range([0, w]);
+  const y = d3.scaleLinear().domain([0, d3.max(pts, d => d.cpu_hours) * 1.1]).range([h, 0]).nice();
+
+  // gradient fill
+  const gradId = "grad-daily";
+  const defs = svg.append("defs");
+  const grad = defs.append("linearGradient")
+    .attr("id", gradId).attr("x1","0").attr("x2","0").attr("y1","0").attr("y2","1");
+  grad.append("stop").attr("offset","0%").attr("stop-color","var(--accent)").attr("stop-opacity",.35);
+  grad.append("stop").attr("offset","100%").attr("stop-color","var(--accent)").attr("stop-opacity",0);
+
+  const area = d3.area()
+    .x(d => x(d.d)).y0(h).y1(d => y(d.cpu_hours)).curve(d3.curveMonotoneX);
+  const line = d3.line()
+    .x(d => x(d.d)).y(d => y(d.cpu_hours)).curve(d3.curveMonotoneX);
+
+  g.append("path").datum(pts).attr("d", area).attr("fill", `url(#${gradId})`);
+  g.append("path").datum(pts).attr("d", line)
+    .attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width", 1.5);
+
+  // hover dots
+  const dots = g.selectAll(".dot").data(pts).enter().append("circle")
+    .attr("cx", d => x(d.d)).attr("cy", d => y(d.cpu_hours))
+    .attr("r", 3).attr("fill","var(--accent)").attr("opacity", 0)
+    .on("mouseover", (event, d) => {
+      d3.select(event.target).attr("opacity",1);
+      showTip(`<b>${d.date}</b><br>${d.cpu_hours.toLocaleString()} CPU-h<br>${d.jobs} jobs`, event);
+    })
+    .on("mousemove", (event) => moveTip(event))
+    .on("mouseout",  (event) => { d3.select(event.target).attr("opacity",0); hideTip(); });
+
+  // invisible hover area
+  g.append("rect").attr("width",w).attr("height",h).attr("fill","transparent")
+    .on("mousemove", function(event) {
+      const [mx] = d3.pointer(event, this);
+      const bisect = d3.bisector(d => d.d).left;
+      const x0 = x.invert(mx);
+      const i  = bisect(pts, x0, 1);
+      const d  = pts[Math.abs(x0 - pts[i-1]?.d) < Math.abs(x0 - pts[i]?.d) ? i-1 : i];
+      if (d) showTip(`<b>${d.date}</b><br>${d.cpu_hours.toLocaleString()} CPU-h<br>${d.jobs} jobs`, event);
+    })
+    .on("mouseout", hideTip);
+
+  g.append("g").attr("class","axis")
+    .attr("transform",`translate(0,${h})`)
+    .call(d3.axisBottom(x).ticks(6).tickFormat(d3.timeFormat("%d %b")));
+
+  g.append("g").attr("class","axis")
+    .call(d3.axisLeft(y).ticks(5).tickFormat(v => fmt(v)));
+
+  svg.append("text")
+    .attr("x", margin.left - 5).attr("y", margin.top + 4)
+    .attr("fill","var(--text-dim)").attr("font-size","10px")
+    .attr("text-anchor","end").text("CPU-h");
+}
+
+/* ════════════════════════════════════════════════════════════
+   JOB STATES
+════════════════════════════════════════════════════════════ */
+const STATE_COLORS = {
+  COMPLETED:  "var(--accent)",
+  FAILED:     "var(--danger)",
+  CANCELLED:  "var(--accent4)",
+  TIMEOUT:    "var(--accent3)",
+  RUNNING:    "var(--accent2)",
+  PENDING:    "var(--text-dim)",
+};
+
+function renderStates(states) {
+  const total = Object.values(states).reduce((a, b) => a + b, 0);
+  const sorted = Object.entries(states).sort((a, b) => b[1] - a[1]);
+
+  const list = document.getElementById("states-list");
+  list.innerHTML = sorted.map(([state, count]) => {
+    const pct = total ? (count / total * 100).toFixed(1) : 0;
+    const col = STATE_COLORS[state] || "var(--text-dim)";
+    return `
+      <div class="state-bar">
+        <div class="state-name">${state}</div>
+        <div class="state-track">
+          <div class="state-fill" style="width:${pct}%;background:${col}"></div>
+        </div>
+        <div class="state-count">${count.toLocaleString()}</div>
+      </div>`;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════════════════
+   USER BAR CHART
+════════════════════════════════════════════════════════════ */
+function renderUserChart(users) {
+  const el = document.getElementById("chart-users");
+  el.innerHTML = "";
+
+  const top = users.slice(0, 12);
+  const margin = { top: 6, right: 60, bottom: 6, left: 70 };
+  const W = el.clientWidth || 380;
+  const barH = 22, gap = 5;
+  const H = top.length * (barH + gap) + margin.top + margin.bottom;
+  const w = W - margin.left - margin.right;
+
+  const svg = d3.select(el).append("svg").attr("width", W).attr("height", H);
+  const g = svg.append("g").attr("transform",`translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleLinear().domain([0, d3.max(top, d => d.cpu_hours)]).range([0, w]);
+  const y = d3.scaleBand().domain(top.map(d => d.login)).range([0, H - margin.top - margin.bottom]).paddingInner(.2);
+
+  g.selectAll("rect").data(top).enter().append("rect")
+    .attr("y", d => y(d.login))
+    .attr("height", y.bandwidth())
+    .attr("x", 0).attr("width", 0)
+    .attr("fill", (_, i) => i < 3 ? "var(--accent)" : "var(--accent2)")
+    .attr("opacity", .8)
+    .on("mouseover", (event, d) => showTip(`<b>${d.login}</b><br>${d.cpu_hours.toLocaleString()} CPU-h<br>Cuenta: ${d.account}`, event))
+    .on("mousemove", (event) => moveTip(event))
+    .on("mouseout", hideTip)
+    .transition().duration(800).delay((_, i) => i * 50)
+    .attr("width", d => x(d.cpu_hours));
+
+  g.selectAll(".user-label").data(top).enter().append("text")
+    .attr("class","user-label")
+    .attr("x", -6).attr("y", d => y(d.login) + y.bandwidth() / 2 + 4)
+    .attr("text-anchor","end")
+    .attr("fill","var(--text-dim)").attr("font-size","11px")
+    .text(d => d.login);
+
+  g.selectAll(".val-label").data(top).enter().append("text")
+    .attr("class","val-label")
+    .attr("x", d => x(d.cpu_hours) + 5)
+    .attr("y", d => y(d.login) + y.bandwidth() / 2 + 4)
+    .attr("fill","var(--text-dim)").attr("font-size","10px")
+    .text(d => fmt(d.cpu_hours));
+}
+
+/* ════════════════════════════════════════════════════════════
+   USER TABLE
+════════════════════════════════════════════════════════════ */
+function renderUserTable(users) {
+  const top = users.slice(0, 10);
+  const max = top[0]?.cpu_hours || 1;
+  const tbl = document.getElementById("table-users");
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>#</th><th>Usuario</th><th>Cuenta</th><th>CPU-h</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${top.map((u, i) => `
+        <tr>
+          <td><span class="rank-badge ${i < 3 ? 'top3' : ''}">${i + 1}</span></td>
+          <td>${u.login}</td>
+          <td style="color:var(--text-dim)">${u.account}</td>
+          <td>
+            ${u.cpu_hours.toLocaleString()}
+            <div class="bar-inline" style="width:${(u.cpu_hours/max*100).toFixed(1)}%"></div>
+          </td>
+        </tr>`).join("")}
+    </tbody>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   FAIRSHARE
+════════════════════════════════════════════════════════════ */
+function renderFairshare(data) {
+  const list = document.getElementById("fairshare-list");
+  if (!data || !data.length) { list.innerHTML = '<span style="color:var(--text-dim)">Sin datos</span>'; return; }
+
+  const max = d3.max(data, d => d.fairshare) || 1;
+
+  list.innerHTML = data.slice(0, 12).map(d => {
+    const pct = (d.fairshare / max * 100).toFixed(1);
+    const color = d.fairshare > .7 ? "var(--accent)" : d.fairshare > .3 ? "var(--accent4)" : "var(--danger)";
+    return `
+      <div style="margin-bottom:.5rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:2px">
+          <span style="color:var(--text)">${d.user}</span>
+          <span style="color:var(--text-dim);font-size:10px">${d.account}</span>
+        </div>
+        <div class="fs-bar-wrap">
+          <div class="fs-bar-track">
+            <div class="fs-bar-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+          <div class="fs-val">${d.fairshare.toFixed(2)}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════════════════
+   NODES
+════════════════════════════════════════════════════════════ */
+function renderNodes(nodes) {
+  const grid = document.getElementById("nodes-grid");
+  grid.innerHTML = nodes.map(n => {
+    const state = n.state.toLowerCase().split("*")[0];
+    let cls = "other";
+    if (state === "idle")      cls = "idle";
+    else if (state === "allocated") cls = "allocated";
+    else if (state === "mixed")     cls = "mixed";
+    else if (state === "down" || state === "drain") cls = "down";
+    return `<div class="node-chip ${cls}"
+                 title="${n.name} — ${n.state} — ${n.partition}"
+                 data-name="${n.name}" data-state="${n.state}" data-part="${n.partition}"
+                 onmouseover="showTip('<b>'+this.dataset.name+'</b><br>'+this.dataset.state+'<br>Partición: '+this.dataset.part, event)"
+                 onmousemove="moveTip(event)"
+                 onmouseout="hideTip()">
+            </div>`;
+  }).join("");
+
+  const counts = { idle: 0, allocated: 0, mixed: 0, down: 0 };
+  nodes.forEach(n => {
+    const s = n.state.toLowerCase().split("*")[0];
+    if (s in counts) counts[s]++;
+  });
+
+  document.getElementById("nodes-summary").textContent =
+    `${nodes.length} nodos · ${counts.idle} idle · ${counts.allocated} allocados · ${counts.down} caídos`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ACCOUNTS CHART
+════════════════════════════════════════════════════════════ */
+function renderAccountChart(accounts) {
+  const el = document.getElementById("chart-accounts");
+  el.innerHTML = "";
+
+  const data = accounts.slice(0, 10);
+  const margin = { top: 10, right: 30, bottom: 50, left: 70 };
+  const W = el.clientWidth || 600;
+  const H = 180;
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top  - margin.bottom;
+
+  const svg = d3.select(el).append("svg").attr("width",W).attr("height",H);
+  const g = svg.append("g").attr("transform",`translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleBand().domain(data.map(d => d.account)).range([0, w]).padding(.25);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.cpu_hours) * 1.1]).range([h, 0]).nice();
+
+  const colorScale = d3.scaleSequential()
+    .domain([0, data.length - 1])
+    .interpolator(d3.interpolateTurbo);
+
+  g.selectAll("rect").data(data).enter().append("rect")
+    .attr("x", d => x(d.account))
+    .attr("width", x.bandwidth())
+    .attr("y", h).attr("height", 0)
+    .attr("fill", (_, i) => colorScale(i))
+    .attr("opacity", .85)
+    .attr("rx", 3)
+    .on("mouseover", (event, d) => showTip(`<b>${d.account}</b><br>${d.user}. ${d.cpu_hours.toLocaleString()} CPU-h`, event))
+    .on("mousemove", (event) => moveTip(event))
+    .on("mouseout", hideTip)
+    .transition().duration(700).delay((_, i) => i * 60)
+    .attr("y", d => y(d.cpu_hours))
+    .attr("height", d => h - y(d.cpu_hours));
+
+  g.append("g").attr("class","axis")
+    .attr("transform",`translate(0,${h})`)
+    .call(d3.axisBottom(x))
+    .selectAll("text")
+    .attr("transform","rotate(-25)")
+    .attr("text-anchor","end")
+    .attr("dy",".71em");
+
+  g.append("g").attr("class","axis")
+    .call(d3.axisLeft(y).ticks(4).tickFormat(v => fmt(v)));
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOP JOBS — CPU
+════════════════════════════════════════════════════════════ */
+function renderTopJobsCpu(jobs) {
+  const tbl = document.getElementById("table-jobs-cpu");
+  if (!jobs.length) { tbl.innerHTML = '<tbody><tr><td colspan="5" style="padding:1rem;color:var(--text-dim)">Sin datos</td></tr></tbody>'; return; }
+  const max = jobs[0].cpu_hours || 1;
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>#</th><th>JobID</th><th>Usuario</th><th>Job</th><th>CPU-h</th>
+    </tr></thead>
+    <tbody>
+    ${jobs.map((j, i) => `
+      <tr>
+        <td><span class="rank-badge ${i < 3 ? 'top3' : ''}">${i+1}</span></td>
+        <td style="color:var(--accent2)">${j.jobid}</td>
+        <td>${j.user}</td>
+        <td style="color:var(--text-dim);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${j.jobname}">${j.jobname}</td>
+        <td>
+          ${j.cpu_hours.toLocaleString()}
+          <div class="bar-inline" style="width:${(j.cpu_hours/max*100).toFixed(1)}%;background:var(--accent)"></div>
+        </td>
+      </tr>`).join("")}
+    </tbody>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOP JOBS — RAM
+════════════════════════════════════════════════════════════ */
+function renderTopJobsRam(jobs) {
+  const tbl = document.getElementById("table-jobs-ram");
+  if (!jobs.length) { tbl.innerHTML = '<tbody><tr><td colspan="5" style="padding:1rem;color:var(--text-dim)">Sin datos</td></tr></tbody>'; return; }
+  const max = jobs[0].max_rss_mb || 1;
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>#</th><th>JobID</th><th>Usuario</th><th>Job</th><th>Max RAM</th>
+    </tr></thead>
+    <tbody>
+    ${jobs.map((j, i) => {
+      const gb = (j.max_rss_mb / 1024).toFixed(1);
+      return `
+      <tr>
+        <td><span class="rank-badge ${i < 3 ? 'top3' : ''}">${i+1}</span></td>
+        <td style="color:var(--accent2)">${j.jobid}</td>
+        <td>${j.user}</td>
+        <td style="color:var(--text-dim);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${j.jobname}">${j.jobname}</td>
+        <td>
+          ${gb} GB
+          <div class="bar-inline" style="width:${(j.max_rss_mb/max*100).toFixed(1)}%;background:var(--accent3)"></div>
+        </td>
+      </tr>`;
+    }).join("")}
+    </tbody>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOP USERS — GPU
+════════════════════════════════════════════════════════════ */
+function renderTopUsersGpu(users) {
+  const tbl = document.getElementById("table-gpu");
+  const empty = document.getElementById("gpu-empty");
+  if (!users.length) { empty.style.display = "block"; return; }
+  empty.style.display = "none";
+  const max = users[0].gpu_hours || 1;
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>#</th><th>Usuario</th><th>Cuenta</th><th>GPU-h</th>
+    </tr></thead>
+    <tbody>
+    ${users.map((u, i) => `
+      <tr>
+        <td><span class="rank-badge ${i < 3 ? 'top3' : ''}">${i+1}</span></td>
+        <td>${u.login}</td>
+        <td style="color:var(--text-dim)">${u.account}</td>
+        <td>
+          ${u.gpu_hours.toLocaleString()}
+          <div class="bar-inline" style="width:${(u.gpu_hours/max*100).toFixed(1)}%;background:var(--accent4)"></div>
+        </td>
+      </tr>`).join("")}
+    </tbody>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOP USERS — BILLING
+════════════════════════════════════════════════════════════ */
+function renderTopUsersBilling(users) {
+  const tbl = document.getElementById("table-billing");
+  const empty = document.getElementById("billing-empty");
+  if (!users.length) { empty.style.display = "block"; return; }
+  empty.style.display = "none";
+  const max = users[0].billing_hours || 1;
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>#</th><th>Usuario</th><th>Cuenta</th><th>Billing-h</th>
+    </tr></thead>
+    <tbody>
+    ${users.map((u, i) => `
+      <tr>
+        <td><span class="rank-badge ${i < 3 ? 'top3' : ''}">${i+1}</span></td>
+        <td>${u.login}</td>
+        <td style="color:var(--text-dim)">${u.account}</td>
+        <td>
+          ${u.billing_hours.toLocaleString()}
+          <div class="bar-inline" style="width:${(u.billing_hours/max*100).toFixed(1)}%;background:var(--accent2)"></div>
+        </td>
+      </tr>`).join("")}
+    </tbody>`;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PERIOD SELECTOR
+════════════════════════════════════════════════════════════ */
+document.getElementById("period-sel").addEventListener("click", e => {
+  const btn = e.target.closest(".period-btn");
+  if (!btn) return;
+  document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  activeDays = parseInt(btn.dataset.days);
+  loadData(activeDays);
+});
+
+/* ════════════════════════════════════════════════════════════
+   WINDOW RESIZE — redibuja
+════════════════════════════════════════════════════════════ */
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (currentData) render(currentData); }, 250);
+});
+
+/* ════════════════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════════════════ */
+loadData(activeDays);
+</script>
+</body>
+</html>
